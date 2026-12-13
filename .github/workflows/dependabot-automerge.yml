@@ -34,10 +34,12 @@ jobs:
             echo "no package-lock.json; skip npm ci gate"
           fi
 
-      - name: Enable auto-merge (security / patch / minor only)
+      # private repo は GitHub の auto-merge(--auto, 要有料プラン)が使えないため、
+      # ゲート通過後に直接 squash マージする(CI が無く待つ対象がないため実質同じ)。
+      - name: Merge (security / patch / minor only)
         if: >-
           steps.meta.outputs.update-type == 'version-update:semver-patch' ||
           steps.meta.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --squash "${{ github.event.pull_request.html_url }}"
+        run: gh pr merge --squash --delete-branch "${{ github.event.pull_request.html_url }}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
