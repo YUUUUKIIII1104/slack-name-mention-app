@@ -36,10 +36,13 @@ jobs:
 
       # private repo は GitHub の auto-merge(--auto, 要有料プラン)が使えないため、
       # ゲート通過後に直接 squash マージする(CI が無く待つ対象がないため実質同じ)。
+      # コンフリクト/プラン制約でマージできなくても run を失敗させない(通知ノイズ回避)。
+      # 未マージのコンフリクトは日次 secure-check が Telegram 通知する。
       - name: Merge (security / patch / minor only)
         if: >-
           steps.meta.outputs.update-type == 'version-update:semver-patch' ||
           steps.meta.outputs.update-type == 'version-update:semver-minor'
+        continue-on-error: true
         run: gh pr merge --squash --delete-branch "${{ github.event.pull_request.html_url }}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
