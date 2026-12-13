@@ -5,7 +5,7 @@ name: Dependabot auto-merge
 # コンフリクトや major は未マージのまま残り、日次 secure-check が Telegram 通知する。
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions:
